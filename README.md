@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🦇 batpow
+# 🦇 Fight Balloon
 
 **A tiny, dependency-free 1960s-Batman-style keypress easter egg for any website.**
 
@@ -9,10 +9,10 @@ keyboard. Every keypress flashes a bright colour across the screen, stamps a big
 comic-book onomatopoeia on it (**KAPOW!**, **ZOWIE!**, **THWOMP!**), and plays
 the POW sound. Press <kbd>Esc</kbd> for a quick **GOODBYE!**
 
-[![npm version](https://img.shields.io/npm/v/batpow.svg)](https://www.npmjs.com/package/batpow)
-[![minzipped size](https://img.shields.io/bundlephobia/minzip/batpow)](https://bundlephobia.com/package/batpow)
-[![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/batpow)
-[![license](https://img.shields.io/npm/l/batpow.svg)](./LICENSE)
+[![npm version](https://img.shields.io/npm/v/fight-balloon.svg)](https://www.npmjs.com/package/fight-balloon)
+[![minzipped size](https://img.shields.io/bundlephobia/minzip/fight-balloon)](https://bundlephobia.com/package/fight-balloon)
+[![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/fight-balloon)
+[![license](https://img.shields.io/npm/l/fight-balloon.svg)](./LICENSE)
 
 </div>
 
@@ -31,7 +31,7 @@ the POW sound. Press <kbd>Esc</kbd> for a quick **GOODBYE!**
 ## Install
 
 ```bash
-npm install batpow
+npm install fight-balloon
 ```
 
 …or skip npm entirely and use the CDN build (see [Plain `<script>`](#plain-script)).
@@ -41,25 +41,25 @@ npm install batpow
 ### ES modules / bundlers
 
 ```js
-import { init } from 'batpow';
+import { init } from 'fight-balloon';
 
 init(); // start listening. Now type "na" ×16, then mash the keyboard.
 ```
 
 ### Plain `<script>`
 
-The global build auto-activates when the tag carries a `data-batpow` attribute —
-no JavaScript required:
+The global build auto-activates when the tag carries a `data-fight-balloon`
+attribute — no JavaScript required:
 
 ```html
-<script src="https://unpkg.com/batpow" data-batpow></script>
+<script src="https://unpkg.com/fight-balloon" data-fight-balloon></script>
 ```
 
 Or load it and start it yourself:
 
 ```html
-<script src="https://unpkg.com/batpow"></script>
-<script>batpow.init({ volume: 0.5 });</script>
+<script src="https://unpkg.com/fight-balloon"></script>
+<script>fightBalloon.init({ volume: 0.5 });</script>
 ```
 
 ## How it behaves
@@ -77,7 +77,7 @@ Or load it and start it yourself:
 ## API
 
 ```js
-import { init, destroy, isActive, getConfig, defaults, version } from 'batpow';
+import { init, destroy, isActive, getConfig, defaults, version } from 'fight-balloon';
 ```
 
 ### `init(options?) → handle`
@@ -91,7 +91,7 @@ The returned **handle**:
 | Method | Returns | Description |
 | --- | --- | --- |
 | `handle.isActive()` | `boolean` | Whether the egg is currently armed. |
-| `handle.getConfig()` | `BatpowConfig` | Frozen snapshot of the resolved options. |
+| `handle.getConfig()` | `FightBalloonConfig` | Frozen snapshot of the resolved options. |
 | `handle.destroy()` | `void` | Remove listeners, overlay, audio and injected fonts. |
 
 ### `destroy()` · `isActive()` · `getConfig()`
@@ -133,26 +133,26 @@ All options are optional. Pass them to `init(options)`.
 
 ### `data-*` attributes (script-tag build only)
 
-When auto-activating via `<script … data-batpow>`, a subset of options can be set
-with attributes:
+When auto-activating via `<script … data-fight-balloon>`, a subset of options can
+be set with attributes:
 
 ```html
 <script
-  src="https://unpkg.com/batpow"
-  data-batpow
-  data-batpow-trigger="na"
-  data-batpow-count="16"
-  data-batpow-volume="0.5"
-  data-batpow-no-fonts></script>
+  src="https://unpkg.com/fight-balloon"
+  data-fight-balloon
+  data-fight-balloon-trigger="na"
+  data-fight-balloon-count="16"
+  data-fight-balloon-volume="0.5"
+  data-fight-balloon-no-fonts></script>
 ```
 
 | Attribute | Maps to |
 | --- | --- |
-| `data-batpow` | enables auto-init (required) |
-| `data-batpow-trigger` | `trigger` |
-| `data-batpow-count` | `triggerCount` |
-| `data-batpow-volume` | `volume` |
-| `data-batpow-no-fonts` | `loadFonts: false` |
+| `data-fight-balloon` | enables auto-init (required) |
+| `data-fight-balloon-trigger` | `trigger` |
+| `data-fight-balloon-count` | `triggerCount` |
+| `data-fight-balloon-volume` | `volume` |
+| `data-fight-balloon-no-fonts` | `loadFonts: false` |
 
 ## Recipes
 
@@ -180,7 +180,7 @@ init({
 
 ### Bring your own fonts
 
-batpow loads three Google Fonts by default. To self-host or use your own, disable
+Fight Balloon loads three Google Fonts by default. To self-host or use your own, disable
 the injection and pass a `fonts` list:
 
 ```js
@@ -194,9 +194,9 @@ a wrapper just re-initialises when its props change. Example React hook:
 
 ```jsx
 import { useEffect } from 'react';
-import { init, destroy } from 'batpow';
+import { init, destroy } from 'fight-balloon';
 
-export function useBatpow(options) {
+export function useFightBalloon(options) {
   useEffect(() => {
     const egg = init(options);
     return () => destroy();
@@ -213,7 +213,7 @@ browser.
 
 ## Development
 
-The source is a single hand-written vanilla ESM file ([`src/batpow.js`](src/batpow.js));
+The source is a single hand-written vanilla ESM file ([`src/fight-balloon.js`](src/fight-balloon.js));
 [esbuild](https://esbuild.github.io/) only inlines the audio and emits the
 distributable formats. Consumers never build — the published package ships
 `dist/`.

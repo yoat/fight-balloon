@@ -1,22 +1,22 @@
 {
-  "name": "batpow",
+  "name": "fight-balloon",
   "version": "1.0.0",
   "description": "A lightweight, dependency-free 1960s-Batman-style keypress easter egg. Type \"na\" 16 times to POW.",
   "type": "module",
-  "main": "./dist/batpow.cjs",
-  "module": "./dist/batpow.mjs",
-  "types": "./dist/batpow.d.ts",
-  "unpkg": "./dist/batpow.min.js",
-  "jsdelivr": "./dist/batpow.min.js",
+  "main": "./dist/fight-balloon.cjs",
+  "module": "./dist/fight-balloon.mjs",
+  "types": "./dist/fight-balloon.d.ts",
+  "unpkg": "./dist/fight-balloon.min.js",
+  "jsdelivr": "./dist/fight-balloon.min.js",
   "exports": {
     ".": {
-      "types": "./dist/batpow.d.ts",
-      "import": "./dist/batpow.mjs",
-      "require": "./dist/batpow.cjs",
-      "default": "./dist/batpow.mjs"
+      "types": "./dist/fight-balloon.d.ts",
+      "import": "./dist/fight-balloon.mjs",
+      "require": "./dist/fight-balloon.cjs",
+      "default": "./dist/fight-balloon.mjs"
     },
-    "./global": "./dist/batpow.global.js",
-    "./min": "./dist/batpow.min.js"
+    "./global": "./dist/fight-balloon.global.js",
+    "./min": "./dist/fight-balloon.min.js"
   },
   "files": [
     "dist",
@@ -24,8 +24,8 @@
   ],
   "sideEffects": [
     "./src/auto.js",
-    "./dist/batpow.global.js",
-    "./dist/batpow.min.js"
+    "./dist/fight-balloon.global.js",
+    "./dist/fight-balloon.min.js"
   ],
   "scripts": {
     "gen:audio": "node -e \"const fs=require('fs');const b=fs.readFileSync('batman-pow-audio-extractor.mp3');fs.writeFileSync('src/audio.js','// Auto-generated from batman-pow-audio-extractor.mp3 \\u2014 do not edit by hand.\\n// Regenerate with: npm run gen:audio\\nexport const POW_DATA_URI =\\n  '+JSON.stringify('data:audio/mpeg;base64,'+b.toString('base64'))+';\\n')\"",

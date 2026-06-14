@@ -1,12 +1,12 @@
 /**
- * batpow — a lightweight 1960s-Batman-style keypress easter egg.
+ * fight-balloon — a lightweight 1960s-Batman-style keypress easter egg.
  *
  * Type "na" 16 times in a row to activate. Once active, every keypress flashes
  * a bright contrasting colour across the screen, stamps a big comic-book
  * onomatopoeia on it, and plays the POW sound — until the sound finishes.
  * Press Escape to exit with a brief "GOODBYE!".
  *
- * @module batpow
+ * @module fight-balloon
  */
 
 import { POW_DATA_URI } from './audio.js';
@@ -49,11 +49,11 @@ const DEFAULT_PALETTES = [
 /** Palette for the Escape farewell. */
 const GOODBYE_PALETTE = { bg: '#111111', fill: '#FFE800', stroke: '#000000' };
 
-const FONT_LINK_ID = 'batpow-font-link';
+const FONT_LINK_ID = 'fight-balloon-font-link';
 const FONT_HREF =
   'https://fonts.googleapis.com/css2?family=Chewy&family=Luckiest+Guy&family=Permanent+Marker&display=swap';
 
-/** @type {Required<BatpowOptions>} */
+/** @type {Required<FightBalloonOptions>} */
 const DEFAULTS = {
   trigger: 'na',
   triggerCount: 16,
@@ -106,8 +106,8 @@ let current = null;
  * Start the easter egg. Safe to call once; calling again returns the existing
  * instance (pass new options only after `destroy()`).
  *
- * @param {BatpowOptions} [options]
- * @returns {BatpowHandle}
+ * @param {FightBalloonOptions} [options]
+ * @returns {FightBalloonHandle}
  */
 export function init(options = {}) {
   if (!isBrowser()) {
@@ -134,7 +134,7 @@ export function isActive() {
 /**
  * The resolved options of the running instance (defaults merged with overrides),
  * or the built-in defaults if not yet initialised. Read-only — handy for
- * wrapping batpow in a framework component.
+ * wrapping fight-balloon in a framework component.
  */
 export function getConfig() {
   return current ? current.handle.getConfig() : defaults;
@@ -145,7 +145,7 @@ export function getConfig() {
  * ------------------------------------------------------------------ */
 
 /**
- * @param {Required<BatpowOptions>} opts
+ * @param {Required<FightBalloonOptions>} opts
  */
 function createInstance(opts) {
   const cfg = normalize(opts);
@@ -437,20 +437,20 @@ function setPreservesPitch(el, value) {
 
 /**
  * Reads config from the currently-executing <script> tag's data-* attributes
- * and starts batpow. Triggered automatically in the IIFE build.
+ * and starts fight-balloon. Triggered automatically in the IIFE build.
  * @internal
  */
 export function _autoInit() {
   if (!isBrowser()) return;
   const s = document.currentScript;
-  if (!s || !s.hasAttribute('data-batpow')) return;
+  if (!s || !s.hasAttribute('data-fight-balloon')) return;
   const d = s.dataset;
-  /** @type {BatpowOptions} */
+  /** @type {FightBalloonOptions} */
   const o = {};
-  if (d.batpowTrigger) o.trigger = d.batpowTrigger;
-  if (d.batpowCount) o.triggerCount = parseInt(d.batpowCount, 10);
-  if (d.batpowVolume) o.volume = parseFloat(d.batpowVolume);
-  if (d.batpowNoFonts != null) o.loadFonts = false;
+  if (d.fightBalloonTrigger) o.trigger = d.fightBalloonTrigger;
+  if (d.fightBalloonCount) o.triggerCount = parseInt(d.fightBalloonCount, 10);
+  if (d.fightBalloonVolume) o.volume = parseFloat(d.fightBalloonVolume);
+  if (d.fightBalloonNoFonts != null) o.loadFonts = false;
   const start = () => init(o);
   if (document.body) start();
   else window.addEventListener('DOMContentLoaded', start, { once: true });

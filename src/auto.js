@@ -1,11 +1,12 @@
 /**
  * Browser <script> entry. Re-exports the API and auto-starts when the loading
- * tag carries a `data-batpow` attribute. Built into dist/batpow.global.js and
- * dist/batpow.min.js (the ESM/CJS builds use ./batpow.js and never auto-init).
+ * tag carries a `data-fight-balloon` attribute. Built into
+ * dist/fight-balloon.global.js and dist/fight-balloon.min.js (the ESM/CJS
+ * builds use ./fight-balloon.js and never auto-init).
  */
-import batpow, { _autoInit } from './batpow.js';
+import fightBalloon, { _autoInit } from './fight-balloon.js';
 
-export * from './batpow.js';
-export default batpow;
+export * from './fight-balloon.js';
+export default fightBalloon;
 
 _autoInit();

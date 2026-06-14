@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`batpow` is a tiny, dependency-free browser easter egg: type `na` 16× to arm it,
+`fight-balloon` is a tiny, dependency-free browser easter egg: type `na` 16× to arm it,
 then every keypress flashes a colour, stamps a comic onomatopoeia, and plays a
 POW sound. Published to npm as a self-contained library (the mp3 is base64-inlined,
 so there are no runtime assets or dependencies).
@@ -29,19 +29,19 @@ npm run gen:audio   # regenerate src/audio.js from batman-pow-audio-extractor.mp
 
 ## Architecture
 
-**Single hand-written source, prebuilt dist.** `src/batpow.js` is the only place
+**Single hand-written source, prebuilt dist.** `src/fight-balloon.js` is the only place
 logic lives — vanilla ESM, no framework, no TypeScript. esbuild ([build.js](build.js))
 just inlines the audio and emits the output formats. **Consumers never build**;
 the published package ships `dist/`. Don't add logic to `dist/` or to `build.js`.
 
 **The three entry points and why they differ:**
-- `src/batpow.js` — the library. Exports `init/destroy/isActive/getConfig/version/defaults`.
-  Used for the ESM (`dist/batpow.mjs`) and CJS (`dist/batpow.cjs`) builds. Does
+- `src/fight-balloon.js` — the library. Exports `init/destroy/isActive/getConfig/version/defaults`.
+  Used for the ESM (`dist/fight-balloon.mjs`) and CJS (`dist/fight-balloon.cjs`) builds. Does
   **not** auto-init.
 - `src/auto.js` — the browser `<script>` entry. Re-exports everything and calls
-  `_autoInit()`, which reads `data-batpow*` attributes off `document.currentScript`.
-  Used for the IIFE builds (`dist/batpow.global.js`, `dist/batpow.min.js`,
-  `globalName: batpow`). This split is how only the `<script>` build self-activates.
+  `_autoInit()`, which reads `data-fight-balloon*` attributes off `document.currentScript`.
+  Used for the IIFE builds (`dist/fight-balloon.global.js`, `dist/fight-balloon.min.js`,
+  `globalName: fightBalloon`). This split is how only the `<script>` build self-activates.
 - `src/audio.js` — **auto-generated** base64 data URI of the mp3. Never edit by
   hand; run `npm run gen:audio`. The `exports`/`main`/`module`/`unpkg` map in
   package.json routes each consumer to the right dist file.
@@ -78,5 +78,5 @@ This is intentionally one-way: there are no live setters. To change options,
   ~15 KB gzipped is the embedded audio, so watch added code size).
 - Library code must be SSR-safe: guard browser access with `isBrowser()` and
   never touch the DOM at import time (only inside `init()`).
-- Public API changes must be reflected in `src/batpow.d.ts` (copied to dist by
+- Public API changes must be reflected in `src/fight-balloon.d.ts` (copied to dist by
   the build) and in README.md.

@@ -1,5 +1,5 @@
 /** A single colour scheme used for one hit. */
-export interface BatpowPalette {
+export interface FightBalloonPalette {
   /** Full-screen flash colour. */
   bg: string;
   /** Text fill colour. */
@@ -8,7 +8,7 @@ export interface BatpowPalette {
   stroke: string;
 }
 
-export interface BatpowOptions {
+export interface FightBalloonOptions {
   /** Sequence to type repeatedly to arm the egg. Default `"na"`. */
   trigger?: string;
   /**
@@ -21,7 +21,7 @@ export interface BatpowOptions {
   /** CSS font-family values to choose from (quote multi-word names). */
   fonts?: string[];
   /** Colour schemes to choose from. */
-  palettes?: BatpowPalette[];
+  palettes?: FightBalloonPalette[];
   /** Sound volume, 0–1. Default `0.7`. */
   volume?: number;
   /** `[min, max]` playback-rate range for pitch variety. Default `[0.82, 1.18]`. */
@@ -45,30 +45,30 @@ export interface BatpowOptions {
 }
 
 /** The fully-resolved configuration (defaults merged with your overrides). */
-export type BatpowConfig = Readonly<Required<BatpowOptions>>;
+export type FightBalloonConfig = Readonly<Required<FightBalloonOptions>>;
 
-export interface BatpowHandle {
+export interface FightBalloonHandle {
   /** Tear everything down. */
   destroy(): void;
   /** Whether the egg is currently armed. */
   isActive(): boolean;
   /** A read-only snapshot of this instance's resolved configuration. */
-  getConfig(): BatpowConfig;
+  getConfig(): FightBalloonConfig;
 }
 
 /** Start the easter egg. Calling twice returns the existing instance. */
-export function init(options?: BatpowOptions): BatpowHandle;
+export function init(options?: FightBalloonOptions): FightBalloonHandle;
 /** Tear everything down: listeners, overlay, audio and injected fonts. */
 export function destroy(): void;
 /** Whether the egg is currently in its activated state. */
 export function isActive(): boolean;
 /**
  * The resolved options of the running instance, or the built-in defaults if not
- * yet initialised. Read-only — handy for wrapping batpow in a framework.
+ * yet initialised. Read-only — handy for wrapping fight-balloon in a framework.
  */
-export function getConfig(): BatpowConfig;
+export function getConfig(): FightBalloonConfig;
 /** The built-in defaults, frozen — useful for introspection before `init()`. */
-export const defaults: BatpowConfig;
+export const defaults: FightBalloonConfig;
 /** Package version. */
 export const version: string;
 
@@ -78,6 +78,6 @@ declare const _default: {
   isActive: typeof isActive;
   getConfig: typeof getConfig;
   version: string;
-  defaults: BatpowConfig;
+  defaults: FightBalloonConfig;
 };
 export default _default;
