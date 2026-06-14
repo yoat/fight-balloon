@@ -1,0 +1,10 @@
+# Only ship dist/ + src/ (declared via package.json "files"); ignore the rest.
+demo/
+build.js
+batman-pow-audio-extractor.mp3
+batman-titles.jpg
+batman-words.jpg
+words-colors.png
+words.txt
+FONTS.md
+.gitignore

@@ -1,0 +1,49 @@
+{
+  "name": "batpow",
+  "version": "1.0.0",
+  "description": "A lightweight, dependency-free 1960s-Batman-style keypress easter egg. Type \"na\" 16 times to POW.",
+  "type": "module",
+  "main": "./dist/batpow.cjs",
+  "module": "./dist/batpow.mjs",
+  "types": "./dist/batpow.d.ts",
+  "unpkg": "./dist/batpow.min.js",
+  "jsdelivr": "./dist/batpow.min.js",
+  "exports": {
+    ".": {
+      "types": "./dist/batpow.d.ts",
+      "import": "./dist/batpow.mjs",
+      "require": "./dist/batpow.cjs",
+      "default": "./dist/batpow.mjs"
+    },
+    "./global": "./dist/batpow.global.js",
+    "./min": "./dist/batpow.min.js"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "sideEffects": [
+    "./src/auto.js",
+    "./dist/batpow.global.js",
+    "./dist/batpow.min.js"
+  ],
+  "scripts": {
+    "gen:audio": "node -e \"const fs=require('fs');const b=fs.readFileSync('batman-pow-audio-extractor.mp3');fs.writeFileSync('src/audio.js','// Auto-generated from batman-pow-audio-extractor.mp3 \\u2014 do not edit by hand.\\n// Regenerate with: npm run gen:audio\\nexport const POW_DATA_URI =\\n  '+JSON.stringify('data:audio/mpeg;base64,'+b.toString('base64'))+';\\n')\"",
+    "build": "node build.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "batman",
+    "easter-egg",
+    "pow",
+    "comic",
+    "fun",
+    "vanilla-js",
+    "keypress",
+    "konami"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.28.1"
+  }
+}
