@@ -64,6 +64,16 @@ var DEFAULTS = {
   onHit: null,
   onExit: null
 };
+function snapshot(cfg) {
+  return Object.freeze({
+    ...cfg,
+    words: Object.freeze(cfg.words.slice()),
+    fonts: Object.freeze(cfg.fonts.slice()),
+    palettes: Object.freeze(cfg.palettes.map((p) => Object.freeze({ ...p }))),
+    pitchRange: Object.freeze(cfg.pitchRange.slice())
+  });
+}
+var defaults = snapshot(DEFAULTS);
 var rand = (min, max) => min + Math.random() * (max - min);
 var pick = (arr) => arr[Math.random() * arr.length | 0];
 var isBrowser = () => typeof window !== "undefined" && typeof document !== "undefined";
@@ -71,7 +81,7 @@ var current = null;
 function init(options = {}) {
   if (!isBrowser()) {
     return { destroy() {
-    }, isActive: () => false };
+    }, isActive: () => false, getConfig: () => defaults };
   }
   if (current) return current.handle;
   current = createInstance({ ...DEFAULTS, ...options });
@@ -85,6 +95,9 @@ function destroy() {
 }
 function isActive() {
   return !!current && current.handle.isActive();
+}
+function getConfig() {
+  return current ? current.handle.getConfig() : defaults;
 }
 function createInstance(opts) {
   const cfg = normalize(opts);
@@ -223,7 +236,7 @@ function createInstance(opts) {
       }
     }
   }
-  function activate() {
+  function activate(fire = true) {
     active = true;
     armProgress = "";
     ensureFonts();
@@ -233,14 +246,14 @@ function createInstance(opts) {
       } catch (_) {
       }
     }
-    fireHit();
+    if (fire) fireHit();
   }
   function goodbyeExit() {
     endHit();
     startHit(cfg.goodbye, GOODBYE_PALETTE, { silent: true });
     endTimer = window.setTimeout(() => {
       endHit();
-      active = false;
+      active = cfg.triggerCount === 0;
       armProgress = "";
       if (cfg.onExit) {
         try {
@@ -295,6 +308,7 @@ function createInstance(opts) {
   audio.addEventListener("timeupdate", audioTimeUpdate);
   audio.addEventListener("ended", audioEnded);
   document.body.appendChild(root);
+  if (cfg.triggerCount === 0) activate(false);
   function teardown() {
     window.removeEventListener("keydown", onKeyDown, true);
     audio.removeEventListener("timeupdate", audioTimeUpdate);
@@ -310,13 +324,17 @@ function createInstance(opts) {
       if (link) link.remove();
     }
   }
-  const handle = { destroy, isActive: () => active };
+  const handle = {
+    destroy,
+    isActive: () => active,
+    getConfig: () => snapshot(cfg)
+  };
   return { handle, teardown };
 }
 function normalize(opts) {
   const cfg = { ...opts };
   cfg.trigger = String(cfg.trigger || "na").toLowerCase();
-  cfg.triggerCount = Math.max(1, cfg.triggerCount | 0);
+  cfg.triggerCount = Math.max(0, cfg.triggerCount | 0);
   if (!Array.isArray(cfg.words) || !cfg.words.length) cfg.words = DEFAULT_WORDS;
   if (!Array.isArray(cfg.fonts) || !cfg.fonts.length) cfg.fonts = DEFAULT_FONTS;
   if (!Array.isArray(cfg.palettes) || !cfg.palettes.length) cfg.palettes = DEFAULT_PALETTES;
@@ -351,11 +369,13 @@ function _autoInit() {
   if (document.body) start();
   else window.addEventListener("DOMContentLoaded", start, { once: true });
 }
-var batpow_default = { init, destroy, isActive, version };
+var batpow_default = { init, destroy, isActive, getConfig, version, defaults };
 export {
   _autoInit,
   batpow_default as default,
+  defaults,
   destroy,
+  getConfig,
   init,
   isActive,
   version

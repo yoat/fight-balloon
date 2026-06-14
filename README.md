@@ -33,8 +33,9 @@ init(); // start listening. Now type "na" x16, then mash the keyboard.
 
 ```js
 const egg = init({ volume: 0.5 });
-egg.isActive();  // true once armed
-egg.destroy();   // remove everything
+egg.isActive();   // true once armed
+egg.getConfig();  // resolved options (read-only snapshot)
+egg.destroy();    // remove everything
 ```
 
 ### Plain `<script>` (no build step)
@@ -79,8 +80,8 @@ Or load it and start it yourself:
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `trigger` | `string` | `"na"` | Sequence to type repeatedly to arm. |
-| `triggerCount` | `number` | `16` | How many times in a row. |
-| `words` | `string[]` | 12 onomatopoeia | Words to choose from. |
+| `triggerCount` | `number` | `16` | How many times in a row. **`0` = always active** (no sequence to type). |
+| `words` | `string[]` | 12 onomatopoeia | Words to choose from instead of the built-in list. |
 | `fonts` | `string[]` | Luckiest Guy, Chewy, Permanent Marker | CSS font-families. |
 | `palettes` | `{bg,fill,stroke}[]` | 12 schemes | Colour schemes. |
 | `volume` | `number` | `0.7` | 0–1. |
@@ -100,6 +101,36 @@ init({
   palettes: [{ bg: '#E4002B', fill: '#FFD800', stroke: '#000' }],
   volume: 0.6,
 });
+```
+
+### Reading the config
+
+Both the handle and the module expose the **resolved** config (your overrides
+merged onto the defaults) as a frozen, read-only snapshot — convenient when
+wrapping batpow in a framework component:
+
+```js
+import { init, getConfig, defaults } from 'batpow';
+
+defaults.words;            // the built-in word list (before init)
+const egg = init({ words: ['BONK!'] });
+egg.getConfig().words;     // ['BONK!']
+egg.getConfig().volume;    // 0.7 (filled in from defaults)
+getConfig() === egg.getConfig() // module-level reads the live instance
+```
+
+It's intentionally **read-only** — there are no live setters. To change options,
+`destroy()` and `init()` again. (Keeping it one-way avoids reactive-state
+complexity; a thin framework wrapper can hold the options and re-init on change.)
+
+### Always active
+
+Set `triggerCount: 0` to skip the `na`-typing entirely — every keypress fires a
+hit from the start (no POW on page load, since that needs a key gesture).
+In this mode <kbd>Esc</kbd> still plays the brief **GOODBYE!** but stays armed.
+
+```js
+init({ triggerCount: 0 });
 ```
 
 ### Fonts

@@ -72,6 +72,20 @@ const DEFAULTS = {
   onExit: null,
 };
 
+/** A read-only snapshot of `cfg`, safe to hand to consumers (frozen, cloned). */
+function snapshot(cfg) {
+  return Object.freeze({
+    ...cfg,
+    words: Object.freeze(cfg.words.slice()),
+    fonts: Object.freeze(cfg.fonts.slice()),
+    palettes: Object.freeze(cfg.palettes.map((p) => Object.freeze({ ...p }))),
+    pitchRange: Object.freeze(cfg.pitchRange.slice()),
+  });
+}
+
+/** The built-in defaults, frozen — useful for introspection before `init()`. */
+export const defaults = snapshot(DEFAULTS);
+
 /* ------------------------------------------------------------------ *
  * Small helpers
  * ------------------------------------------------------------------ */
@@ -93,11 +107,11 @@ let current = null;
  * instance (pass new options only after `destroy()`).
  *
  * @param {BatpowOptions} [options]
- * @returns {{ destroy: () => void, isActive: () => boolean }}
+ * @returns {BatpowHandle}
  */
 export function init(options = {}) {
   if (!isBrowser()) {
-    return { destroy() {}, isActive: () => false };
+    return { destroy() {}, isActive: () => false, getConfig: () => defaults };
   }
   if (current) return current.handle;
   current = createInstance({ ...DEFAULTS, ...options });
@@ -115,6 +129,15 @@ export function destroy() {
 /** Whether the egg is currently in its activated (POW-on-keypress) state. */
 export function isActive() {
   return !!current && current.handle.isActive();
+}
+
+/**
+ * The resolved options of the running instance (defaults merged with overrides),
+ * or the built-in defaults if not yet initialised. Read-only — handy for
+ * wrapping batpow in a framework component.
+ */
+export function getConfig() {
+  return current ? current.handle.getConfig() : defaults;
 }
 
 /* ------------------------------------------------------------------ *
@@ -272,21 +295,23 @@ function createInstance(opts) {
     if (cfg.onHit) { try { cfg.onHit(word.textContent); } catch (_) {} }
   }
 
-  function activate() {
+  function activate(fire = true) {
     active = true;
     armProgress = '';
     ensureFonts();
     if (cfg.onActivate) { try { cfg.onActivate(); } catch (_) {} }
-    fireHit(); // immediate feedback — the egg is on
+    if (fire) fireHit(); // immediate feedback — the egg is on
   }
 
   function goodbyeExit() {
-    // Override anything on screen with a brief, silent farewell, then disarm.
+    // Override anything on screen with a brief, silent farewell, then exit.
     endHit();
     startHit(cfg.goodbye, GOODBYE_PALETTE, { silent: true });
     endTimer = window.setTimeout(() => {
       endHit();
-      active = false;
+      // Always-on mode (triggerCount 0) stays armed; otherwise disarm and wait
+      // for the trigger sequence to be typed again.
+      active = cfg.triggerCount === 0;
       armProgress = '';
       if (cfg.onExit) { try { cfg.onExit(); } catch (_) {} }
     }, 800);
@@ -347,6 +372,10 @@ function createInstance(opts) {
   audio.addEventListener('ended', audioEnded);
   document.body.appendChild(root);
 
+  // triggerCount 0 → always active from the start (no sequence to type). Don't
+  // fire a POW on load (no user gesture); the first keypress will do that.
+  if (cfg.triggerCount === 0) activate(false);
+
   function teardown() {
     window.removeEventListener('keydown', onKeyDown, true);
     audio.removeEventListener('timeupdate', audioTimeUpdate);
@@ -360,7 +389,11 @@ function createInstance(opts) {
     }
   }
 
-  const handle = { destroy, isActive: () => active };
+  const handle = {
+    destroy,
+    isActive: () => active,
+    getConfig: () => snapshot(cfg),
+  };
   return { handle, teardown };
 }
 
@@ -371,7 +404,8 @@ function createInstance(opts) {
 function normalize(opts) {
   const cfg = { ...opts };
   cfg.trigger = String(cfg.trigger || 'na').toLowerCase();
-  cfg.triggerCount = Math.max(1, cfg.triggerCount | 0);
+  // 0 = always active (no sequence to type); otherwise clamp to a whole count.
+  cfg.triggerCount = Math.max(0, cfg.triggerCount | 0);
   if (!Array.isArray(cfg.words) || !cfg.words.length) cfg.words = DEFAULT_WORDS;
   if (!Array.isArray(cfg.fonts) || !cfg.fonts.length) cfg.fonts = DEFAULT_FONTS;
   if (!Array.isArray(cfg.palettes) || !cfg.palettes.length) cfg.palettes = DEFAULT_PALETTES;
@@ -422,4 +456,4 @@ export function _autoInit() {
   else window.addEventListener('DOMContentLoaded', start, { once: true });
 }
 
-export default { init, destroy, isActive, version };
+export default { init, destroy, isActive, getConfig, version, defaults };

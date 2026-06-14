@@ -11,9 +11,12 @@ export interface BatpowPalette {
 export interface BatpowOptions {
   /** Sequence to type repeatedly to arm the egg. Default `"na"`. */
   trigger?: string;
-  /** How many times `trigger` must be typed in a row. Default `16`. */
+  /**
+   * How many times `trigger` must be typed in a row to arm. Default `16`.
+   * `0` means always active (no sequence to type; every keypress fires a hit).
+   */
   triggerCount?: number;
-  /** Onomatopoeia words to choose from. */
+  /** Onomatopoeia words to choose from instead of the built-in list. */
   words?: string[];
   /** CSS font-family values to choose from (quote multi-word names). */
   fonts?: string[];
@@ -41,11 +44,16 @@ export interface BatpowOptions {
   onExit?: (() => void) | null;
 }
 
+/** The fully-resolved configuration (defaults merged with your overrides). */
+export type BatpowConfig = Readonly<Required<BatpowOptions>>;
+
 export interface BatpowHandle {
   /** Tear everything down. */
   destroy(): void;
   /** Whether the egg is currently armed. */
   isActive(): boolean;
+  /** A read-only snapshot of this instance's resolved configuration. */
+  getConfig(): BatpowConfig;
 }
 
 /** Start the easter egg. Calling twice returns the existing instance. */
@@ -54,6 +62,13 @@ export function init(options?: BatpowOptions): BatpowHandle;
 export function destroy(): void;
 /** Whether the egg is currently in its activated state. */
 export function isActive(): boolean;
+/**
+ * The resolved options of the running instance, or the built-in defaults if not
+ * yet initialised. Read-only — handy for wrapping batpow in a framework.
+ */
+export function getConfig(): BatpowConfig;
+/** The built-in defaults, frozen — useful for introspection before `init()`. */
+export const defaults: BatpowConfig;
 /** Package version. */
 export const version: string;
 
@@ -61,6 +76,8 @@ declare const _default: {
   init: typeof init;
   destroy: typeof destroy;
   isActive: typeof isActive;
+  getConfig: typeof getConfig;
   version: string;
+  defaults: BatpowConfig;
 };
 export default _default;
